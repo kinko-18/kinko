@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Corrida de Carros</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f0f0f0;
+        }
+
+        #gameArea {
+            width: 400px;
+            height: 600px;
+            background-color: #eee;
+            border: 2px solid #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .car {
+            width: 40px;
+            height: 80px;
+            background-color: blue;
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .obstacle {
+            width: 40px;
+            height: 80px;
+            background-color: red;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Jogo de Corrida de Carros</h1>
+    <div id="gameArea">
+        <div class="car" id="playerCar"></div>
+    </div>
+    <script>
+        const gameArea = document.getElementById('gameArea');
+        const playerCar = document.getElementById('playerCar');
+        let carPosition = gameArea.clientWidth / 2 - 20; // 20 é a metade da largura do carro
+
+        // Controlando o carro
+        document.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft' && carPosition > 0) {
+                carPosition -= 10; // Move para a esquerda
+            } else if (event.key === 'ArrowRight' && carPosition < (gameArea.clientWidth - 40)) {
+                carPosition += 10; // Move para a direita
+            }
+            playerCar.style.left = `${carPosition}px`;
+        });
+
+        // Criando obstáculos
+        function createObstacle() {
+            const obstacle = document.createElement('div');
+            obstacle.classList.add('obstacle');
+            obstacle.style.left = `${Math.random() * (gameArea.clientWidth - 40)}px`;
+            gameArea.appendChild(obstacle);
+
+            moveObstacle(obstacle);
+        }
+
+        function moveObstacle(obstacle) {
+            const speed = 5;
+            let obstacleInterval = setInterval(() => {
+                let obstacleTop = parseInt(obstacle.style.top) || 0;
+
+                if (obstacleTop > gameArea.clientHeight) {
+                    clearInterval(obstacleInterval);
+                    gameArea.removeChild(obstacle);
+                } else {
+                    obstacle.style.top = `${obstacleTop + speed}px`;
+                }
+
+                // Checar colisão
+                if (obstacleTop + 80 >= 600 && 
+                    carPosition < parseInt(obstacle.style.left) + 40 && 
+                    carPosition + 40 > parseInt(obstacle.style.left)) {
+                    alert('Game Over! Você bateu em um obstáculo.');
+                    clearInterval(obstacleInterval);
+                    gameArea.innerHTML = '<div class="car" id="playerCar"></div>'; // Reiniciar o jogo
+                }
+
+            }, 100);
+        }
+
+        setInterval(createObstacle, 2000); // Criar um novo obstáculo a cada 2 segundos
+    </script>
+</body>
+</html>
